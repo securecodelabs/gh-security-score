@@ -1,11 +1,11 @@
-# Contributing to GitHub Security Posture Score
+# Contributing to GitHub Security Score
 
 Thank you for your interest in contributing! This document provides guidelines for contributing to this project.
 
 ## Getting Started
 
 1. Fork the repository
-2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/githubsecurityscore.git`
+2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/gh-security-score.git`
 3. Create a feature branch: `git checkout -b feature/your-feature-name`
 4. Make your changes
 5. Test your changes
@@ -20,6 +20,7 @@ Thank you for your interest in contributing! This document provides guidelines f
 - Go 1.21 or higher
 - Git
 - A GitHub account and personal access token for testing
+- Make (optional, but recommended)
 
 ### Building
 
@@ -35,6 +36,12 @@ make test
 
 # Format code
 make fmt
+
+# Lint code (requires golangci-lint)
+make lint
+
+# Run with example
+make run
 ```
 
 ## Code Style
@@ -47,13 +54,14 @@ make fmt
 
 ## Adding New Metrics
 
-To add a new security metric:
+The tool currently evaluates 12 security and health metrics. To add a new metric:
 
 1. Create a new checker struct that implements the `MetricChecker` interface
 2. Implement the `Check` method
 3. Add the checker to the `checkers` slice in `main()`
-4. Update documentation in README.md
-5. Add tests for your new metric
+4. Update the max score in the `SecurityReport` initialization
+5. Update documentation in README.md
+6. Add tests for your new metric
 
 Example:
 
@@ -68,8 +76,21 @@ func (c *NewMetricChecker) Check(ctx context.Context, client *github.Client, own
     }
     
     // Your implementation here
+    // Query GitHub API using the client
+    // Calculate score based on your criteria
+    // Set metric.Status, metric.Score, and metric.Details
     
     return metric, nil
+}
+```
+
+Then add it to the checkers list in main.go:
+```go
+checkers := []MetricChecker{
+    &ArchiveStatusChecker{},
+    &RecentActivityChecker{},
+    // ... other checkers ...
+    &NewMetricChecker{},  // Add your new checker
 }
 ```
 

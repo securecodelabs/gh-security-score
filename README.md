@@ -1,24 +1,29 @@
-# GitHub Repository Health Score
+# GitHub Security Score
 
-A command-line tool that comprehensively assesses the health, maintainability, and security posture of GitHub repositories across 11 key indicators.
+A command-line tool that comprehensively assesses the health, maintainability, and security posture of GitHub repositories across 12 key indicators.
+
+[![Release](https://img.shields.io/github/v/release/securecodelabs/gh-security-score)](https://github.com/securecodelabs/gh-security-score/releases)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Go Version](https://img.shields.io/badge/go-1.21%2B-blue)](go.mod)
 
 ## Features
 
 The tool evaluates repositories based on the following metrics:
 
-1. **Recent Activity** - Checks if repository has recent commits and is actively maintained
-2. **Documentation Quality** - Evaluates presence and quality of README, contributing guides, and docs
-3. **CI/CD Workflow** - Checks for GitHub Actions workflows for automated testing/deployment
-4. **Open Issues Ratio** - Analyzes ratio of open vs closed issues
-5. **Dependency Vulnerabilities** - Scans dependencies for known vulnerabilities using OSV.dev API
-6. **GitHub Directory** - Checks for proper GitHub directory structure (.github/)
-7. **Security Policy** - Verifies presence of SECURITY.md file
-8. **Branch Protection** - Validates default branch requires PR reviews and signed commits
-9. **Issue Response Time** - Measures average time to first response on issues
-10. **PR Review Response Time** - Measures average time to first review on pull requests
-11. **Signed Commits** - Calculates percentage of GPG/SSH signed commits
+1. **Archive Status** - Checks if repository is archived (read-only)
+2. **Recent Activity** - Checks if repository has recent commits and is actively maintained
+3. **Documentation Quality** - Evaluates presence and quality of README, CONTRIBUTING, and LICENSE files
+4. **CI/CD Workflow** - Checks for GitHub Actions workflows for automated testing/deployment
+5. **Open Issues Ratio** - Analyzes ratio of open vs closed issues
+6. **Dependency Vulnerabilities** - Scans dependencies for known vulnerabilities using OSV.dev API
+7. **.github Directory Analysis** - Checks for proper GitHub directory structure and configurations
+8. **Security Policy** - Verifies presence of SECURITY.md file
+9. **Branch Protection** - Validates default branch requires PR reviews and signed commits
+10. **Issue Response Time** - Measures average time to first response on issues
+11. **PR Review Response Time** - Measures average time to first review on pull requests
+12. **Signed Commits** - Calculates percentage of GPG/SSH signed commits
 
-Each metric contributes to a final score from 1 to 11, with 11 being the best repository health.
+Each metric contributes to a final score from 0 to 12, with 12 being the best repository health.
 
 ## Key Features
 
@@ -40,48 +45,71 @@ Each metric contributes to a final score from 1 to 11, with 11 being the best re
 
 ## Installation
 
+### Download Pre-built Binary
+
+Download the latest release for your platform from the [releases page](https://github.com/securecodelabs/gh-security-score/releases).
+
+```bash
+# Linux/macOS
+wget https://github.com/securecodelabs/gh-security-score/releases/download/v0.1.0/githubsecurityscore_0.1.0_linux_amd64
+chmod +x githubsecurityscore_0.1.0_linux_amd64
+sudo mv githubsecurityscore_0.1.0_linux_amd64 /usr/local/bin/githubsecurityscore
+```
+
+### Build from Source
+
 ```bash
 # Clone the repository
-git clone https://github.com/securecodelabs/githubsecurityscore.git
-cd githubsecurityscore
+git clone https://github.com/securecodelabs/gh-security-score.git
+cd gh-security-score
 
-# Build the tool
-go build -o repo-security-score
+# Build using make
+make build
 
-# Or install directly
-go install
+# Or build directly with go
+go build -o githubsecurityscore
+
+# Install to $GOPATH/bin
+make install
 ```
 
 ## Usage
 
 ```bash
 # Basic usage (unauthenticated - limited functionality)
-./githubsecurityscore owner/repo
+githubsecurityscore owner/repo
 
 # With GitHub token (recommended for full functionality)
 export GITHUB_TOKEN="your_github_personal_access_token"
-./githubsecurityscore owner/repo
+githubsecurityscore owner/repo
 ```
 
 ### Examples
 
 ```bash
 # Analyze Google's go-github repository
-./githubsecurityscore google/go-github
+githubsecurityscore google/go-github
 
 # Analyze with authentication
 export GITHUB_TOKEN="ghp_xxxxxxxxxxxx"
-./githubsecurityscore kubernetes/kubernetes
+githubsecurityscore kubernetes/kubernetes
+
+# Using make for quick testing
+make run  # Analyzes google/go-github by default
 ```
 
 ## GitHub Token
 
-For full functionality, you need a GitHub Personal Access Token (PAT) with the following scopes:
+For full functionality, you need a GitHub Personal Access Token (PAT):
 
-- `public_repo` - For public repositories
-- `repo` - For private repositories (if analyzing private repos)
+- **For Public Repositories**: No specific scopes required (classic token) or `public_repo` scope
+- **For Private Repositories**: `repo` scope required
+- **For Branch Protection Checks**: Admin access to repository or appropriate permissions
 
-**Note:** Unlike security-focused tools, this tool primarily evaluates repository health and doesn't require special security scopes for most metrics.
+**Note:** Many metrics work without authentication, but a token is recommended for:
+- Higher API rate limits (5000/hour vs 60/hour)
+- Access to branch protection rules
+- More detailed repository information
 
 ### Creating a GitHub Token
 
@@ -127,14 +155,15 @@ Security Posture Score for vercel/next.js:
 11. Signed Commits: Excellent
     95.0% signed (95/100 commits)
 ------------------------------------------------------------
-Total Security Score: 10.2/11
+Total Security Score: 10.2/12
 ============================================================
 ```
 
 ## Scoring Logic
 
-- **Recent Activity**: 1.0 (≤30 days), 0.8 (≤90 days), 0.5 (≤180 days), 0.0 (>180 days or archived)
-- **Documentation Quality**: Based on README quality (0-0.4), CONTRIBUTING.md (0.3), docs folder (0.3)
+- **Archive Status**: 1.0 (active), 0.0 (archived)
+- **Recent Activity**: 1.0 (≤30 days), 0.8 (≤90 days), 0.5 (≤180 days), 0.0 (>180 days)
+- **Documentation Quality**: Scored by presence of README.md, CONTRIBUTING.md, and LICENSE files
 - **CI/CD Workflow**: 1.0 if GitHub Actions workflows exist, 0.0 if none
 - **Open Issues Ratio**: 1.0 (≤20% open), 0.7 (≤40% open), 0.4 (≤60% open), 0.0 (>60% open)
 - **Dependency Vulnerabilities**: 1.0 (no vulnerabilities), 0.7 (low severity only), 0.4 (medium), 0.0 (high/critical)
@@ -172,10 +201,38 @@ Unlike tools that only check if Dependabot is enabled, this tool:
 
 This means you get real vulnerability data even for repositories that haven't enabled GitHub's Dependabot alerts.
 
+## Development
+
+```bash
+# Run tests
+make test
+
+# Format code
+make fmt
+
+# Lint code
+make lint
+
+# Clean build artifacts
+make clean
+
+# Tidy dependencies
+make tidy
+```
+
+## Release Process
+
+```bash
+# Create a new release (requires proper git permissions)
+make release VERSION=x.y.z
+```
+
+This will create and push a git tag. The GitHub Actions workflow will automatically build binaries for multiple platforms using GoReleaser.
+
 ## Contributing
 
-Contributions are welcome! Please feel free to submit issues or pull requests.
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
-This project is open source and available under the MIT License.
+This project is open source and available under the [MIT License](LICENSE).
