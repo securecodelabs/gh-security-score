@@ -72,6 +72,18 @@ tidy:
 	@echo "Tidying dependencies..."
 	$(GO) mod tidy
 
+# Create a new release
+.PHONY: release
+release:
+	@echo "Creating release $(VERSION)..."
+	@if [ -z "$(VERSION)" ]; then \
+		echo "Error: VERSION is required. Usage: make release VERSION=0.1.0"; \
+		exit 1; \
+	fi
+	@git tag -a v$(VERSION) -m "Release v$(VERSION)"
+	@git push origin v$(VERSION)
+	@echo "Release v$(VERSION) created and pushed"
+
 # Help
 .PHONY: help
 help:
@@ -85,4 +97,5 @@ help:
 	@echo "  lint     - Lint code (requires golangci-lint)"
 	@echo "  deps     - Download dependencies"
 	@echo "  tidy     - Tidy go.mod"
+	@echo "  release  - Create a new release tag (requires VERSION=x.y.z)"
 	@echo "  help     - Show this help message"

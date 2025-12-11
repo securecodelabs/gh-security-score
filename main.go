@@ -14,6 +14,8 @@ import (
 	"golang.org/x/oauth2"
 )
 
+const version = "0.1.0"
+
 // SecurityMetric represents a single security indicator
 type SecurityMetric struct {
 	Name        string

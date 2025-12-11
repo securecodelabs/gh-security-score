@@ -49,7 +49,7 @@ changelog:
 release:
   github:
     owner: securecodelabs
-    name: githubsecurityscore
+    name: gh-security-score
   draft: false
   prerelease: auto
   name_template: "{{.ProjectName}} {{.Version}}"
